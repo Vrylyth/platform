@@ -1,0 +1,20 @@
+[package]
+name = "platform-outbox"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+platform-config.workspace = true
+prost.workspace = true
+platform-security.workspace = true
+redis.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true
