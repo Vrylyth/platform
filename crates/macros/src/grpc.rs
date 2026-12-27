@@ -69,14 +69,23 @@ fn rpc(method: &ImplItemFn) -> syn::Result<TokenStream> {
         ));
     }
     let mut inputs = signature.inputs.iter();
-    let (Some(FnArg::Receiver(_)), Some(FnArg::Typed(request)), None) =
-        (inputs.next(), inputs.next(), inputs.next())
+    let (Some(FnArg::Receiver(_)), Some(FnArg::Typed(request))) =
+        (inputs.next(), inputs.next_back())
     else {
         return Err(syn::Error::new_spanned(
             &signature.inputs,
-            "an rpc method takes &self and its request message",
+            "an rpc method takes &self, what it needs to know of the caller, and its request message",
         ));
     };
+    let callers = inputs.filter_map(|input| match input {
+        FnArg::Typed(caller) => {
+            let (pattern, ty) = (&caller.pat, &caller.ty);
+            Some(quote! {
+                let #pattern = <#ty as ::platform_config::FromCall>::from_call(&request)?;
+            })
+        }
+        FnArg::Receiver(_) => None,
+    });
     let ReturnType::Type(_, output) = &signature.output else {
         return Err(syn::Error::new(
             signature.span(),
@@ -97,6 +106,7 @@ fn rpc(method: &ImplItemFn) -> syn::Result<TokenStream> {
             &self,
             request: ::tonic::Request<#message>,
         ) -> ::std::result::Result<::tonic::Response<#response>, ::tonic::Status> {
+            #(#callers)*
             let #pattern: #message = request.into_inner();
             let result: #output = async move #body.await;
             ::std::result::Result::Ok(::tonic::Response::new(result?))

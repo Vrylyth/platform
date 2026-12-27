@@ -19,6 +19,12 @@ pub enum Error {
     NotFound(String),
     #[error("{0}")]
     InvalidArgument(String),
+    #[error("not authenticated")]
+    Unauthenticated,
+    #[error("{0}")]
+    Forbidden(&'static str),
+    #[error("too many requests")]
+    TooManyRequests,
     #[error("upstream failed")]
     Upstream,
 }
@@ -38,6 +44,9 @@ impl From<Status> for Error {
             Code::DeadlineExceeded => Self::Timeout,
             Code::NotFound => Self::NotFound(status.message().to_owned()),
             Code::InvalidArgument => Self::InvalidArgument(status.message().to_owned()),
+            Code::Unauthenticated => Self::Unauthenticated,
+            Code::FailedPrecondition => Self::Forbidden("refused by upstream"),
+            Code::ResourceExhausted => Self::TooManyRequests,
             _ => Self::Upstream,
         }
     }
@@ -51,6 +60,9 @@ impl From<Error> for Status {
             Error::Timeout => Self::deadline_exceeded(message),
             Error::NotFound(_) => Self::not_found(message),
             Error::InvalidArgument(_) => Self::invalid_argument(message),
+            Error::Unauthenticated => Self::unauthenticated(message),
+            Error::Forbidden(_) => Self::failed_precondition(message),
+            Error::TooManyRequests => Self::resource_exhausted(message),
             Error::Upstream => Self::unknown(message),
         }
     }
@@ -63,6 +75,9 @@ impl IntoResponse for Error {
             Self::Timeout => StatusCode::GATEWAY_TIMEOUT,
             Self::NotFound(_) => StatusCode::NOT_FOUND,
             Self::InvalidArgument(_) => StatusCode::BAD_REQUEST,
+            Self::Unauthenticated => StatusCode::UNAUTHORIZED,
+            Self::Forbidden(_) => StatusCode::FORBIDDEN,
+            Self::TooManyRequests => StatusCode::TOO_MANY_REQUESTS,
             Self::Upstream => StatusCode::BAD_GATEWAY,
         };
         let reason = status.canonical_reason().unwrap_or_default();

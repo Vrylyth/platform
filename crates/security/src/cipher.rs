@@ -4,16 +4,18 @@ use aes_gcm::{
     Aes256Gcm, Nonce,
     aead::{Aead, AeadCore, KeyInit, OsRng, Payload},
 };
+#[cfg(feature = "auth")]
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::{Engine, engine::general_purpose::STANDARD};
 use serde::{Deserialize, Deserializer, de::Error};
 
-use crate::constants::NONCE_LEN;
+use crate::constants::{KEY_LEN, NONCE_LEN};
 
 #[derive(Clone)]
 pub struct PayloadCipher(Aes256Gcm);
 
 #[derive(Debug, thiserror::Error)]
-#[error("payload key must be 32 bytes encoded as base64")]
+#[error("key must be 32 bytes encoded as base64")]
 pub struct InvalidKey;
 
 #[derive(Debug, thiserror::Error)]
@@ -42,6 +44,21 @@ impl PayloadCipher {
         [nonce.as_slice(), &ciphertext].concat()
     }
 
+    #[cfg(feature = "auth")]
+    pub(crate) fn seal_token(&self, context: &[u8], token: &[u8]) -> String {
+        URL_SAFE_NO_PAD.encode(self.seal(context, token))
+    }
+
+    #[cfg(feature = "auth")]
+    pub(crate) fn unseal_token(
+        &self,
+        context: &[u8],
+        sealed: &str,
+    ) -> Result<Vec<u8>, UnsealError> {
+        let sealed = URL_SAFE_NO_PAD.decode(sealed).map_err(|_| UnsealError)?;
+        self.unseal(context, &sealed)
+    }
+
     pub fn unseal(&self, context: &[u8], sealed: &[u8]) -> Result<Vec<u8>, UnsealError> {
         if sealed.len() < NONCE_LEN {
             return Err(UnsealError);
@@ -63,9 +80,16 @@ impl FromStr for PayloadCipher {
     type Err = InvalidKey;
 
     fn from_str(encoded: &str) -> Result<Self, Self::Err> {
-        let key = STANDARD.decode(encoded.trim()).map_err(|_| InvalidKey)?;
-        Self::new(&key)
+        Self::new(&decode_key(encoded)?)
     }
+}
+
+pub(crate) fn decode_key(encoded: &str) -> Result<[u8; KEY_LEN], InvalidKey> {
+    STANDARD
+        .decode(encoded.trim())
+        .ok()
+        .and_then(|key| key.try_into().ok())
+        .ok_or(InvalidKey)
 }
 
 impl<'de> Deserialize<'de> for PayloadCipher {

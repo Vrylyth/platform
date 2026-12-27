@@ -1,0 +1,43 @@
+[package]
+name = "platform-tests"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+publish.workspace = true
+autotests = false
+
+[lib]
+path = "lib.rs"
+doctest = false
+
+[[test]]
+name = "database"
+path = "database.rs"
+
+[[test]]
+name = "relay"
+path = "relay.rs"
+
+[[test]]
+name = "security"
+path = "security.rs"
+
+[dependencies]
+base64.workspace = true
+platform-relay.workspace = true
+platform-security = { workspace = true, features = ["auth", "database"] }
+rcgen.workspace = true
+redis.workspace = true
+rskafka.workspace = true
+sea-orm.workspace = true
+testcontainers.workspace = true
+tokio.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+platform-config.workspace = true
+platform-database.workspace = true
+platform-outbox.workspace = true
+
+[lints]
+workspace = true

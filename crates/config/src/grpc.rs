@@ -1,4 +1,5 @@
-use http::{Request, Response};
+use axum::response::IntoResponse;
+use http::Request;
 use std::{convert::Infallible, future::Future};
 use tower::Service;
 
@@ -11,6 +12,10 @@ use tonic::{
     transport::{Error, Server},
 };
 
+pub trait FromCall: Sized {
+    fn from_call<M>(request: &tonic::Request<M>) -> Result<Self, crate::Error>;
+}
+
 pub async fn serve<S>(
     listener: TcpListener,
     service: S,
@@ -19,12 +24,8 @@ pub async fn serve<S>(
     shutdown: impl Future<Output = ()>,
 ) -> Result<(), Error>
 where
-    S: Service<Request<Body>, Response = Response<Body>, Error = Infallible>
-        + NamedService
-        + Clone
-        + Send
-        + Sync
-        + 'static,
+    S: Service<Request<Body>, Error = Infallible> + NamedService + Clone + Send + Sync + 'static,
+    S::Response: IntoResponse,
     S::Future: Send + 'static,
 {
     Server::builder()

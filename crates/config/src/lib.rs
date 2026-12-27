@@ -1,12 +1,36 @@
-mod constants;
+#[cfg(feature = "attempts")]
+mod attempts;
+#[cfg(feature = "auth")]
+mod auth;
+mod bearer;
+pub mod constants;
+#[cfg(feature = "email")]
+pub mod email;
 mod error;
 mod grpc;
+mod https;
+mod json;
 mod shutdown;
+mod upstreams;
 
+#[cfg(feature = "email")]
+mod mailer;
+
+#[cfg(feature = "attempts")]
+pub use attempts::Attempts;
+#[cfg(feature = "auth")]
+pub use auth::{Account, Authenticate};
+pub use bearer::BearerToken;
 pub use error::Error;
-pub use grpc::serve;
+pub use grpc::{FromCall, serve};
+pub use https::serve_https;
+pub use json::JsonBody;
 pub use platform_macros::grpc;
 pub use shutdown::shutdown_signal;
+pub use upstreams::{SealedChannel, channel};
+
+#[cfg(feature = "email")]
+pub use mailer::Mailer;
 
 use figment::{Figment, providers::Env};
 use serde::de::DeserializeOwned;

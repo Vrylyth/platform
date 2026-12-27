@@ -1,11 +1,11 @@
 [workspace]
 resolver = "3"
-members = ["crates/*"]
+members = ["crates/*", "tests"]
 
 [workspace.package]
 edition = "2024"
 rust-version = "1.88"
-version = "0.1.0"
+version = "0.2.0"
 publish = false
 
 [workspace.lints.rust]
@@ -19,6 +19,7 @@ must_use_candidate = "allow"
 
 [workspace.dependencies]
 platform-config = { path = "crates/config" }
+platform-database = { path = "crates/database" }
 platform-macros = { path = "crates/macros" }
 platform-proxmox = { path = "crates/proxmox" }
 platform-security = { path = "crates/security" }
@@ -26,20 +27,25 @@ platform-outbox = { path = "crates/outbox" }
 platform-relay = { path = "crates/relay" }
 
 aes-gcm = "0.10.3"
+argon2 = { version = "0.6.0", features = ["zeroize"] }
+aws-lc-rs = "1"
 anyhow = "1.0.105"
 axum = { version = "0.8.9", features = ["macros"] }
 axum-server = { version = "0.9.2", features = ["tls-rustls"] }
 base64 = "0.22.1"
 bytes = "1.12.2"
 chrono = "0.4"
+email_address = "0.3.1"
 figment = { version = "0.10.19", features = ["env"] }
 http = "1.6.0"
 http-body = "1.1.0"
 http-body-util = "0.1.5"
+jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs", "use_pem"] }
 pbjson = "0.9.0"
 percent-encoding = "2.3.2"
 pbjson-build = "0.9.0"
 pbjson-types = "0.9.0"
+protos = { git = "https://github.com/Vrylyth/protos", tag = "v0.2.0" }
 proc-macro2 = "1.0.107"
 prost = "0.14.6"
 protox = "0.10.0"
@@ -50,8 +56,10 @@ reqwest = { version = "0.12.28", default-features = false, features = ["json", "
 rskafka = { version = "0.6.0", default-features = false, features = ["transport-tls"] }
 rustls = "0.23.48"
 rustls-pki-types = "1"
+sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "runtime-tokio", "sqlx-postgres", "with-chrono", "with-uuid"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1.0.154"
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-aws-lc-rs"] }
 syn = { version = "2.0.119", features = ["full"] }
 testcontainers = "0.28.0"
 thiserror = "2.0.21"
@@ -62,4 +70,5 @@ tonic-prost = "0.14.9"
 tonic-prost-build = "0.14.9"
 tower = { version = "0.5.3", features = ["util"] }
 tracing = "0.1"
+uuid = { version = "1", features = ["serde"] }
 tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }

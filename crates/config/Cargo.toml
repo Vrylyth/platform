@@ -8,12 +8,21 @@ publish.workspace = true
 [lib]
 doctest = false
 
+[features]
+attempts = ["dep:redis"]
+auth = ["platform-security/auth"]
+email = ["dep:email_address", "dep:protos"]
+
 [dependencies]
 platform-macros.workspace = true
 platform-security.workspace = true
 axum.workspace = true
+axum-server.workspace = true
+email_address = { workspace = true, optional = true }
 figment.workspace = true
 http.workspace = true
+protos = { workspace = true, features = ["core"], optional = true }
+redis = { workspace = true, optional = true }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

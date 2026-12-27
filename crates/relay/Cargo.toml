@@ -8,11 +8,19 @@ publish.workspace = true
 [lib]
 doctest = false
 
+[[bin]]
+name = "outbox-relay"
+path = "src/main.rs"
+
 [dependencies]
+anyhow.workspace = true
 chrono.workspace = true
+platform-config.workspace = true
 platform-outbox.workspace = true
+platform-security.workspace = true
 redis.workspace = true
 rskafka.workspace = true
+serde.workspace = true
 tokio.workspace = true
 tracing.workspace = true
 thiserror.workspace = true

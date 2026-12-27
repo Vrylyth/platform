@@ -9,6 +9,8 @@ use redis::{Client, ClientTlsConfig, RedisResult, TlsCertificates};
 use rskafka::client::{Client as KafkaClient, ClientBuilder, error::Error as KafkaError};
 use rustls::{ClientConfig, RootCertStore, crypto::aws_lc_rs::default_provider};
 use rustls_pki_types::{CertificateDer, PrivateKeyDer, pem::PemObject};
+#[cfg(feature = "database")]
+use sqlx::postgres::{PgConnectOptions, PgSslMode};
 use tonic::transport::{
     Certificate, ClientTlsConfig as GrpcClientTlsConfig, Identity, ServerTlsConfig,
 };
@@ -92,6 +94,16 @@ impl Tls {
         )
     }
 
+    #[cfg(feature = "database")]
+    pub fn postgres(&self, url: &str) -> Result<PgConnectOptions, sqlx::Error> {
+        Ok(url
+            .parse::<PgConnectOptions>()?
+            .ssl_mode(PgSslMode::VerifyFull)
+            .ssl_root_cert_from_pem(self.ca.clone())
+            .ssl_client_cert_from_pem(&self.cert)
+            .ssl_client_key_from_pem(&self.key))
+    }
+
     pub async fn kafka(&self, brokers: Vec<String>) -> Result<KafkaClient, TlsError> {
         Ok(ClientBuilder::new(brokers)
             .tls_config(self.rustls_client()?)
@@ -114,7 +126,7 @@ impl Tls {
     }
 }
 
-fn read(path: &Path) -> Result<Vec<u8>, TlsError> {
+pub(crate) fn read(path: &Path) -> Result<Vec<u8>, TlsError> {
     fs::read(path).map_err(|source| TlsError::Read {
         path: path.to_owned(),
         source,
