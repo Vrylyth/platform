@@ -21,7 +21,6 @@ must_use_candidate = "allow"
 platform-config = { path = "crates/config" }
 platform-database = { path = "crates/database" }
 platform-macros = { path = "crates/macros" }
-platform-proxmox = { path = "crates/proxmox" }
 platform-security = { path = "crates/security" }
 platform-outbox = { path = "crates/outbox" }
 platform-relay = { path = "crates/relay" }
@@ -41,14 +40,10 @@ http = "1.6.0"
 http-body = "1.1.0"
 http-body-util = "0.1.5"
 jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs", "use_pem"] }
-pbjson = "0.9.0"
 percent-encoding = "2.3.2"
-pbjson-build = "0.9.0"
-pbjson-types = "0.9.0"
 protos = { git = "https://github.com/Vrylyth/protos", tag = "v0.2.0" }
 proc-macro2 = "1.0.107"
 prost = "0.14.6"
-protox = "0.10.0"
 quote = "1.0.47"
 rcgen = "0.14.11"
 redis = { version = "1.8.3", features = ["tokio-rustls-comp", "connection-manager", "streams"] }
@@ -66,8 +61,6 @@ thiserror = "2.0.21"
 tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread", "signal", "net", "time"] }
 tokio-stream = { version = "0.1.19", features = ["net"] }
 tonic = { version = "0.14.9", features = ["tls-aws-lc"] }
-tonic-prost = "0.14.9"
-tonic-prost-build = "0.14.9"
 tower = { version = "0.5.3", features = ["util"] }
 tracing = "0.1"
 uuid = { version = "1", features = ["serde"] }

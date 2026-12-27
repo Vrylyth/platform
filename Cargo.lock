@@ -3043,6 +3043,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "protos"
+version = "0.2.0"
+source = "git+https://github.com/Vrylyth/protos?tag=v0.2.0#5c2f662e1e4a0c799b323dcc54040c4acd7a9b50"
+dependencies = [
+ "pbjson",
+ "pbjson-build",
+ "pbjson-types",
+ "prost",
+ "protox",
+ "serde",
+ "tonic",
+ "tonic-prost",
+ "tonic-prost-build",
+]
+
+[[package]]
 name = "protox"
 version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
