@@ -66,4 +66,4 @@ jobs:
 
           github_action_config.auto_review: "true"
           github_action_config.auto_describe: "true"
-
+          github_action_config.pr_actions: '["opened", "reopened", "synchronize", "ready_for_review"]'
