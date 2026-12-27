@@ -15,16 +15,55 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Install Ollama
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+
+      - name: Start Ollama
+        run: |
+          sudo systemctl stop ollama || true
+
+          export OLLAMA_HOST=0.0.0.0:11434
+          export OLLAMA_CONTEXT_LENGTH=8192
+
+          nohup ollama serve > /tmp/ollama.log 2>&1 &
+
+          for i in {1..60}; do
+            if curl -fsS http://127.0.0.1:11434/api/tags; then
+              break
+            fi
+            sleep 2
+          done
+
+      - name: Download AI model
+        run: |
+          ollama pull qwen2.5-coder:3b
+
+      - name: Find Docker host address
+        run: |
+          DOCKER_HOST_IP=$(ip -4 addr show docker0 | \
+            awk '/inet / {sub(/\/.*/, "", $2); print $2}')
+
+          if [ -z "$DOCKER_HOST_IP" ]; then
+            echo "Docker bridge IP not found"
+            exit 1
+          fi
+
+          echo "OLLAMA_API_BASE=http://$DOCKER_HOST_IP:11434" >> "$GITHUB_ENV"
+
       - name: AI Pull Request Review
         uses: the-pr-agent/pr-agent@main
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GOOGLE_AI_STUDIO.GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
 
-          config.model: "gemini/gemini-3.8-flash"
+          config.model: "ollama/qwen2.5-coder:3b"
+          config.fallback_models: '[]'
+          config.reasoning_effort: "none"
+          config.custom_model_max_tokens: "8192"
+          config.duplicate_prompt_examples: "true"
+
+          OLLAMA.API_BASE: ${{ env.OLLAMA_API_BASE }}
 
           github_action_config.auto_review: "true"
           github_action_config.auto_describe: "true"
-          github_action_config.pr_actions: '["opened", "reopened", "synchronize", "ready_for_review"]'
-
 
