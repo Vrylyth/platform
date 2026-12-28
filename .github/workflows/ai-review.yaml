@@ -63,8 +63,10 @@ jobs:
           config.duplicate_prompt_examples: "true"
 
           OLLAMA.API_BASE: ${{ env.OLLAMA_API_BASE }}
+          LITELLM_REQUEST_TIMEOUT: "600"
 
           github_action_config.auto_review: "true"
           github_action_config.auto_describe: "true"
           github_action_config.pr_actions: '["opened", "reopened", "synchronize", "ready_for_review"]'
+
 
