@@ -61,9 +61,11 @@ jobs:
           config.reasoning_effort: "none"
           config.custom_model_max_tokens: "8192"
           config.duplicate_prompt_examples: "true"
+          config.ai_timeout: "600"
 
           OLLAMA.API_BASE: ${{ env.OLLAMA_API_BASE }}
 
           github_action_config.auto_review: "true"
           github_action_config.auto_describe: "true"
           github_action_config.pr_actions: '["opened", "reopened", "synchronize", "ready_for_review"]'
+
